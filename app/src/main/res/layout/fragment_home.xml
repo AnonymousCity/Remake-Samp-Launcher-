@@ -11,7 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingBottom="100dp">
+        android:paddingBottom="24dp">
 
         <!-- Header -->
         <LinearLayout
@@ -129,7 +129,7 @@
             </LinearLayout>
         </FrameLayout>
 
-        <!-- Play Now (tampilan dari PlayButton.java) -->
+        <!-- Play (tampilan dari PlayButton.java) -->
         <com.umnicode.samp_launcher.ui.widgets.playbutton.PlayButton
             android:id="@+id/play_btn"
             android:layout_width="match_parent"
@@ -142,79 +142,6 @@
             android:minHeight="56dp"
             android:textColor="#FFFFFF"
             android:textSize="18sp" />
-
-        <!-- Form tambah server -->
-        <LinearLayout
-            android:id="@+id/add_form"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="12dp"
-            android:layout_marginEnd="16dp"
-            android:background="@drawable/pu_card"
-            android:orientation="vertical"
-            android:padding="16dp"
-            android:visibility="gone">
-
-            <TextView
-                android:id="@+id/help"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:gravity="center_horizontal"
-                android:text="@string/help_string"
-                android:textColor="#B8A9D9"
-                android:textSize="14sp" />
-
-            <EditText
-                android:id="@+id/ip"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:background="@drawable/pu_input"
-                android:gravity="center_horizontal"
-                android:hint="@string/server_ip_hint"
-                android:inputType="phone"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#8F80B5" />
-
-            <EditText
-                android:id="@+id/port"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:background="@drawable/pu_input"
-                android:gravity="center_horizontal"
-                android:hint="@string/server_port_hint"
-                android:inputType="numberSigned"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#8F80B5" />
-
-            <EditText
-                android:id="@+id/password"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:background="@drawable/pu_input"
-                android:gravity="center_horizontal"
-                android:hint="@string/server_password_hint"
-                android:inputType="textPersonName"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#8F80B5" />
-
-            <Button
-                android:id="@+id/add_server_btn"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:background="@drawable/pu_btn"
-                android:fontFamily="@font/lato"
-                android:includeFontPadding="false"
-                android:paddingStart="36dp"
-                android:paddingEnd="36dp"
-                android:text="SAVE"
-                android:textColor="#FFFFFF" />
-        </LinearLayout>
 
         <!-- Statistik -->
         <LinearLayout
@@ -306,26 +233,6 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Server aktif -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="20dp"
-            android:text="Server"
-            android:textColor="#FFFFFF"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <com.umnicode.samp_launcher.core.ServerView
-            android:id="@+id/server_view"
-            android:layout_width="match_parent"
-            android:layout_height="180dp"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="8dp"
-            android:layout_marginEnd="16dp"
-            android:background="@drawable/pu_card" />
-
         <!-- Quick Menu -->
         <TextView
             android:layout_width="wrap_content"
@@ -345,16 +252,17 @@
             android:layout_marginEnd="12dp"
             android:orientation="horizontal">
 
-            <Button
-                android:id="@+id/open_add_btn"
+            <TextView
+                android:id="@+id/tile_servers"
                 android:layout_width="0dp"
                 android:layout_height="88dp"
                 android:layout_margin="4dp"
                 android:layout_weight="1"
                 android:background="@drawable/pu_tile"
-                android:padding="0dp"
-                android:text="➕\nAdd Server"
-                android:textAllCaps="false"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="🖥\nServers"
                 android:textColor="#FFFFFF"
                 android:textSize="12sp" />
 
@@ -431,16 +339,5 @@
                 android:textColor="#B8A9D9"
                 android:textSize="13sp" />
         </LinearLayout>
-
-        <!-- Sisa id lama supaya kode lain tidak error -->
-        <View
-            android:id="@+id/divider"
-            android:layout_width="0dp"
-            android:layout_height="0dp" />
-
-        <View
-            android:id="@+id/divider2"
-            android:layout_width="0dp"
-            android:layout_height="0dp" />
     </LinearLayout>
 </ScrollView>
