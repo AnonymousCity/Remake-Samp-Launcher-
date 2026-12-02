@@ -148,6 +148,10 @@ public class PlayButton extends androidx.appcompat.widget.AppCompatButton {
             UpdateAction(PlayButtonAction.SHOW_EXTRACT_STATUS);
         }else if (Status == SAMPInstallerStatus.WAITING_FOR_APK_INSTALL){
             UpdateAction(PlayButtonAction.INSTALL_SAMP_APK);
+        }else if (Status == SAMPInstallerStatus.PREPARING){
+            // Ketuk tombol untuk membuka dialog installer (ada tombol Cancel)
+            UpdateAction(PlayButtonAction.INSTALL_SAMP);
+            this.setText("Preparing...");
         }else if (Status == SAMPInstallerStatus.NONE){
             if (ProceedNone){
                 SAMPPackageStatus PkgStatus = SAMPInstaller.IsInstalled(this._Context.getPackageManager(), this._Context.getResources());
