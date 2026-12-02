@@ -137,7 +137,7 @@
             android:layout_marginStart="16dp"
             android:layout_marginTop="8dp"
             android:layout_marginEnd="16dp"
-            android:background="@drawable/pu_btn"
+            android:background="@drawable/pu_play"
             android:fontFamily="@font/lato"
             android:minHeight="56dp"
             android:textColor="#FFFFFF"
