@@ -16,6 +16,12 @@
     </fragment>
 
     <fragment
+        android:id="@+id/navigation_servers"
+        android:name="com.umnicode.samp_launcher.ui.servers.ServersFragment"
+        android:label="@string/title_servers"
+        tools:layout="@layout/fragment_servers" />
+
+    <fragment
         android:id="@+id/navigation_settings"
         android:name="com.umnicode.samp_launcher.ui.settings.SettingsFragment"
         android:label="@string/title_settings"
