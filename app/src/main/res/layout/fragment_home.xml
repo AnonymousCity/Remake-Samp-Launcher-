@@ -67,7 +67,7 @@
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:layout_marginStart="8dp"
-           android:background="@drawable/pu_circle"
+                android:background="@drawable/pu_circle"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
@@ -95,6 +95,10 @@
                     android:id="@+id/nickname"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:shadowColor="#99000000"
+                    android:shadowDx="0"
+                    android:shadowDy="2"
+                    android:shadowRadius="6"
                     android:text="- Nickname -"
                     android:textColor="#C4A8FF"
                     android:textSize="14sp" />
@@ -103,6 +107,10 @@
                     android:id="@+id/welcome_text"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:shadowColor="#99000000"
+                    android:shadowDx="0"
+                    android:shadowDy="2"
+                    android:shadowRadius="6"
                     android:text="Join the SA-MP Community!"
                     android:textColor="#FFFFFF"
                     android:textSize="22sp"
@@ -111,6 +119,10 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:shadowColor="#99000000"
+                    android:shadowDx="0"
+                    android:shadowDy="2"
+                    android:shadowRadius="6"
                     android:text="Play, Connect, and Have Fun\nwith Players Around the World."
                     android:textColor="#D5C8F0"
                     android:textSize="14sp" />
@@ -125,7 +137,10 @@
             android:layout_marginStart="16dp"
             android:layout_marginTop="8dp"
             android:layout_marginEnd="16dp"
+            android:background="@drawable/pu_btn"
             android:fontFamily="@font/lato"
+            android:minHeight="56dp"
+            android:textColor="#FFFFFF"
             android:textSize="18sp" />
 
         <!-- Form tambah server -->
@@ -366,11 +381,14 @@
                 android:textSize="12sp" />
 
             <TextView
+                android:id="@+id/tile_settings"
                 android:layout_width="0dp"
                 android:layout_height="88dp"
                 android:layout_margin="4dp"
                 android:layout_weight="1"
                 android:background="@drawable/pu_tile"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
                 android:text="⚙\nSettings"
                 android:textColor="#FFFFFF"
