@@ -12,6 +12,7 @@ import com.umnicode.samp_launcher.LauncherApplication
 import com.umnicode.samp_launcher.R
 import com.umnicode.samp_launcher.ui.servers.GameLauncher
 import com.umnicode.samp_launcher.ui.servers.ServerStore
+import com.umnicode.samp_launcher.ui.settings.AppSettings // BARU
 import com.umnicode.samp_launcher.ui.widgets.playbutton.PlayButton
 
 class HomeFragment : Fragment() {
@@ -26,9 +27,7 @@ class HomeFragment : Fragment() {
         this.rootView = root
 
         // Nickname
-        val nicknameText: TextView = root.findViewById(R.id.nickname)
-        val launcherApplication: LauncherApplication = activity?.application as LauncherApplication
-        nicknameText.text = launcherApplication.userConfig.Nickname
+        showNickname() // BARU (menggantikan 3 baris nickname lama)
 
         // Navigasi: gear di header, tile Settings, tile Servers
         val openSettings = View.OnClickListener {
@@ -52,13 +51,41 @@ class HomeFragment : Fragment() {
         return root
     }
 
+    // BARU: nama ikut berubah setelah kembali dari Settings
+    override fun onResume() {
+        super.onResume()
+        showNickname()
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         this.rootView = null
     }
 
+    // BARU: nama dari Settings baru, kalau kosong pakai nama lama
+    private fun showNickname() {
+        val root = rootView ?: return
+        val ctx = context ?: return
+        val nicknameText: TextView = root.findViewById(R.id.nickname)
+        val saved = AppSettings.getNickname(ctx)
+        val old = (activity?.application as? LauncherApplication)?.userConfig?.Nickname ?: ""
+        val shown = if (saved.isNotBlank()) saved else old
+        nicknameText.text = if (shown.isBlank()) "- Nickname -" else shown
+    }
+
     private fun launchSelectedServer() {
         val act = activity ?: return
+
+        // BARU: wajib isi nama IC / karakter sebelum Play
+        val nick = AppSettings.getNickname(act).ifBlank {
+            (act.application as LauncherApplication).userConfig.Nickname ?: ""
+        }
+        if (!AppSettings.isValidNickname(nick)) {
+            Toast.makeText(act, "Isi nama IC / karakter dulu di Settings", Toast.LENGTH_LONG).show()
+            NavHostFragment.findNavController(this).navigate(R.id.navigation_settings)
+            return
+        }
+
         val server = ServerStore.getSelected(act)
 
         if (server == null) {
