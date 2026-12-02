@@ -5,23 +5,15 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
-import com.android.volley.Request;
-import com.android.volley.RequestQueue;
-import com.android.volley.Response;
-import com.android.volley.VolleyError;
-import com.android.volley.toolbox.StringRequest;
-import com.android.volley.toolbox.Volley;
 import com.umnicode.samp_launcher.core.SAMP.Enums.ServerStatus;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
 
 import java.io.IOException;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
 import java.net.InetAddress;
-import java.net.InetSocketAddress;
-import java.net.Socket;
-import java.net.UnknownHostException;
-import java.util.Locale;
+import java.net.SocketTimeoutException;
+import java.nio.charset.Charset;
+import java.util.Arrays;
 
 public class ServerConfig {
     public String IP = "";
@@ -44,6 +36,11 @@ public class ServerConfig {
     public String Language = "";
 
     public ServerStatus Status = ServerStatus.NONE;
+
+    private static final int DEFAULT_PORT = 7777;
+    private static final int MIN_QUERY_TIMEOUT = 2000; // ms
+    private static final int RULES_TIMEOUT = 1500; // ms
+    private static final Charset QUERY_CHARSET = Charset.forName("ISO-8859-1");
 
     public ServerConfig(){
 
@@ -70,116 +67,164 @@ public class ServerConfig {
         }
     }
 
-    // Utils
-    private static String SafeJsonGet(String Name, JsonObject Object){
-        String Str = Object.get(Name).getAsString();
-        if (Str == null) Str = "";
+    // Query SA-MP server langsung lewat UDP (tanpa API pihak ketiga)
+    static public void Resolve(final String IP, int Port, final int PingTimeout, Context context, final ServerResolveCallback Callback){
+        final Handler MainHandler = new Handler(Looper.getMainLooper());
+
+        if (!IsIPCorrect(IP)) {
+            MainHandler.post(() -> Callback.OnFinish(new ServerConfig(ServerStatus.INCORRECT_IP)));
+            return;
+        }
+
+        // Port kosong (0) dianggap port default SA-MP
+        final int QueryPort = (Port > 0 && Port <= 65535) ? Port : DEFAULT_PORT;
+
+        new Thread(() -> {
+            final ServerConfig Config = new ServerConfig();
+            Config.IP = IP;
+            Config.Port = QueryPort;
+
+            try {
+                byte[] Info = SendQuery(IP, QueryPort, 'i', Math.max(PingTimeout, MIN_QUERY_TIMEOUT));
+
+                if (Info == null) {
+                    // Tidak ada balasan = server offline / tidak terjangkau
+                    Config.Status = ServerStatus.OFFLINE;
+                } else {
+                    ParseInfo(Info, Config);
+
+                    // Info tambahan (map, versi, web, waktu) - boleh gagal
+                    byte[] Rules = SendQuery(IP, QueryPort, 'r', RULES_TIMEOUT);
+                    if (Rules != null) ParseRules(Rules, Config);
+
+                    Config.Status = ServerStatus.ONLINE;
+                }
+            } catch (Exception ex) {
+                Log.e("ServerConfig", "Query failed - " + ex.getMessage());
+                Config.Status = ServerStatus.FAILED_TO_FETCH;
+            }
+
+            MainHandler.post(() -> {
+                Callback.OnFinish(Config);
+                Callback.OnPingFinish(Config);
+            });
+        }).start();
+    }
+
+    // --- Protokol query SA-MP ---
+    private static byte[] BuildQueryPacket(String IP, int Port, char Opcode){
+        String[] Parts = IP.split("\\.");
+
+        byte[] Packet = new byte[11];
+        Packet[0] = 'S';
+        Packet[1] = 'A';
+        Packet[2] = 'M';
+        Packet[3] = 'P';
+
+        for (int i = 0; i < 4; i++){
+            Packet[4 + i] = (byte) Integer.parseInt(Parts[i]);
+        }
+
+        Packet[8] = (byte) (Port & 0xFF);
+        Packet[9] = (byte) ((Port >> 8) & 0xFF);
+        Packet[10] = (byte) Opcode;
+
+        return Packet;
+    }
+
+    // Mengembalikan null kalau tidak ada balasan sampai timeout
+    private static byte[] SendQuery(String IP, int Port, char Opcode, int Timeout) throws IOException {
+        byte[] Request = BuildQueryPacket(IP, Port, Opcode);
+        DatagramSocket Socket = new DatagramSocket();
+
+        try {
+            Socket.setSoTimeout(Timeout);
+            Socket.send(new DatagramPacket(Request, Request.length, InetAddress.getByName(IP), Port));
+
+            byte[] Buffer = new byte[4096];
+            DatagramPacket Response = new DatagramPacket(Buffer, Buffer.length);
+            Socket.receive(Response);
+
+            int Length = Response.getLength();
+            if (Length < 11 || Buffer[10] != (byte) Opcode) return null;
+
+            return Arrays.copyOf(Buffer, Length);
+        } catch (SocketTimeoutException ex) {
+            return null;
+        } finally {
+            Socket.close();
+        }
+    }
+
+    private static void ParseInfo(byte[] Data, ServerConfig Config){
+        if (Data.length < 16) return; // header 11 + password 1 + pemain 2 + maks pemain 2
+
+        int[] Pos = { 11 };
+        boolean Passworded = Data[Pos[0]++] != 0;
+
+        Config.OnlinePlayers = ReadUInt16(Data, Pos);
+        Config.MaxPlayers = ReadUInt16(Data, Pos);
+
+        Config.Name = ReadString32(Data, Pos);
+        Config.Mode = ReadString32(Data, Pos);
+        Config.Language = ReadString32(Data, Pos);
+
+        Config.Password = Passworded ? "Yes" : "";
+    }
+
+    private static void ParseRules(byte[] Data, ServerConfig Config){
+        if (Data.length < 13) return;
+
+        int[] Pos = { 11 };
+        int Count = ReadUInt16(Data, Pos);
+
+        for (int i = 0; i < Count; i++){
+            String Name = ReadString8(Data, Pos);
+            String Value = ReadString8(Data, Pos);
+            if (Name == null || Value == null) break;
+
+            if (Name.equals("mapname")) Config.Map = Value;
+            else if (Name.equals("version")) Config.Version = Value;
+            else if (Name.equals("weburl")) Config.WebURL = Value;
+            else if (Name.equals("worldtime")) Config.Time = Value;
+        }
+    }
+
+    private static int ReadUInt16(byte[] Data, int[] Pos){
+        if (Pos[0] + 2 > Data.length) return 0;
+
+        int Value = (Data[Pos[0]] & 0xFF) | ((Data[Pos[0] + 1] & 0xFF) << 8);
+        Pos[0] += 2;
+        return Value;
+    }
+
+    // String dengan panjang 4 byte di depan
+    private static String ReadString32(byte[] Data, int[] Pos){
+        if (Pos[0] + 4 > Data.length) return "";
+
+        int Len = (Data[Pos[0]] & 0xFF) | ((Data[Pos[0] + 1] & 0xFF) << 8) |
+                  ((Data[Pos[0] + 2] & 0xFF) << 16) | ((Data[Pos[0] + 3] & 0xFF) << 24);
+        Pos[0] += 4;
+
+        if (Len < 0 || Pos[0] + Len > Data.length) return "";
+
+        String Str = new String(Data, Pos[0], Len, QUERY_CHARSET);
+        Pos[0] += Len;
         return Str;
     }
-    private static int SafeJsonToInt(String PropName, JsonObject Object){
-        try {
-            String Str = Object.get(PropName).getAsString();
-            if (Str != null){
-                return Integer.parseInt(Str);
-            }
-        } catch (NumberFormatException ignore){
-            Log.println(Log.ERROR, "ServerConfig", "NumberFormatException in " + PropName);
-        }
 
-        return 0;
-    }
+    // String dengan panjang 1 byte di depan (null kalau data habis)
+    private static String ReadString8(byte[] Data, int[] Pos){
+        if (Pos[0] + 1 > Data.length) return null;
 
-    static public void Resolve(String IP, int Port, int PingTimeout, Context context, ServerResolveCallback Callback){
-        if (IsIPCorrect(IP)) {
-            // Big thanks guys from sacnr.com for their public ip; TODO: Write custom request system
-            String url = String.format(Locale.UK, "http://monitor.sacnr.com/api/?IP=%s&Port=%d&Action=info&Format=JSON", IP, Port);
+        int Len = Data[Pos[0]] & 0xFF;
+        Pos[0] += 1;
 
-            RequestQueue queue = Volley.newRequestQueue(context);
-            StringRequest request = new StringRequest(Request.Method.GET, url,
-                new Response.Listener<String>() {
-                    public void onResponse(String response) {
-                        if (response == null) {
-                            new Handler(Looper.getMainLooper()).post(() -> Callback.OnFinish(new ServerConfig(ServerStatus.FAILED_TO_FETCH)));
-                        }else {
-                            if (response.equals("Unknown Server ID")) { // Check for not found error
-                                new Handler(Looper.getMainLooper()).post(() -> Callback.OnFinish(new ServerConfig(ServerStatus.NOT_FOUND)));
-                            }else{
-                                ServerConfig Config = new ServerConfig();
+        if (Pos[0] + Len > Data.length) return null;
 
-                                // Parse request as JSON ( we set target format as JSON early )
-                                try {
-                                    JsonObject Object = JsonParser.parseString(response).getAsJsonObject();
-
-                                    // Get props name from object
-                                    Config.IP = IP;
-                                    Config.Port = Port;
-
-                                    Config.Name = Object.get("Hostname").getAsString();
-
-                                    String Password = SafeJsonGet("Password", Object);
-                                    if (Password.equals("0") || Password.equals("")){
-                                        Config.Password = "";
-                                    }else{
-                                        Config.Password = Password;
-                                    }
-
-                                    Config.Version = SafeJsonGet("Version", Object);
-                                    Config.WebURL = SafeJsonGet("WebURL", Object);
-                                    Config.Time = SafeJsonGet("Time", Object);
-
-                                    // Players count
-                                    Config.OnlinePlayers = SafeJsonToInt("Players", Object);
-                                    Config.MaxPlayers = SafeJsonToInt("MaxPlayers", Object);
-
-                                    Config.Map = SafeJsonGet("Map", Object);
-                                    Config.Mode = SafeJsonGet("Gamemode", Object);
-                                    Config.Language = SafeJsonGet("Language", Object);
-
-                                    Config.Status = ServerStatus.PENDING;
-                                }catch (JsonParseException ex){
-                                    Log.println(Log.ERROR, "ServerConfig", "Error parse - " + response);
-                                    Config.Status = ServerStatus.FAILED_TO_FETCH;
-                                }
-
-                                new Handler(Looper.getMainLooper()).post(() -> Callback.OnFinish(Config)); // Finish event
-
-                                // Ping
-                                Thread ping = new Thread(new Runnable() {
-                                    public void run() {
-                                        try {
-                                            Socket Socket = new Socket();
-                                            Socket.connect(new InetSocketAddress(InetAddress.getByName(IP), 80), PingTimeout);
-
-                                            Config.Status = ServerStatus.ONLINE;
-                                        } catch (UnknownHostException ex) {
-                                            Config.Status = ServerStatus.OFFLINE;
-                                        } catch (IOException ex) {
-                                            Config.Status = ServerStatus.OFFLINE;
-                                        }
-
-                                        // Run on main thread
-                                        new Handler(context.getMainLooper()).post(new Runnable () {
-                                            public void run () {
-                                                new Handler(Looper.getMainLooper()).post(() -> Callback.OnPingFinish(Config));
-                                            }
-                                        });
-                                    }
-                                });
-
-                                ping.start();
-                            }
-                        }
-                    }}, new Response.ErrorListener() {
-                    public void onErrorResponse(VolleyError error) {
-                        new Handler(Looper.getMainLooper()).post(() -> Callback.OnFinish(new ServerConfig(ServerStatus.FAILED_TO_FETCH)));
-                    }
-                }
-            );
-
-            queue.add(request);
-        }else{
-            new Handler(Looper.getMainLooper()).post(() -> Callback.OnFinish(new ServerConfig(ServerStatus.INCORRECT_IP))); // Send server with FAILED_TO_FETCH status
-        }
+        String Str = new String(Data, Pos[0], Len, QUERY_CHARSET);
+        Pos[0] += Len;
+        return Str;
     }
 
     static public boolean IsStatusError(ServerStatus Status){
