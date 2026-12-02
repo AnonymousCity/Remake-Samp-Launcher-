@@ -13,6 +13,7 @@ import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.NavHostFragment
 import com.umnicode.samp_launcher.LauncherApplication
 import com.umnicode.samp_launcher.R
 import com.umnicode.samp_launcher.UserConfig
@@ -53,7 +54,7 @@ class HomeFragment : Fragment() {
             passwordEditText.setText(sharedPreferences.getString(R.id.password.toString(), ""))
         }
 
-        // Simpan isian ke preferences, tapi TIDAK lagi ping otomatis tiap ketikan
+        // Simpan isian ke preferences, tanpa ping otomatis tiap ketikan
         watchAndStore(ipEditText, R.id.ip.toString(), preferencesEditor)
         watchAndStore(portEditText, R.id.port.toString(), preferencesEditor)
         watchAndStore(passwordEditText, R.id.password.toString(), preferencesEditor)
@@ -76,6 +77,13 @@ class HomeFragment : Fragment() {
                 addForm.visibility = View.GONE
             }
         }
+
+        // Settings: ikon gear di header dan tile Quick Menu
+        val openSettings = View.OnClickListener {
+            NavHostFragment.findNavController(this).navigate(R.id.navigation_settings)
+        }
+        this.rootView.findViewById<View>(R.id.btn_settings).setOnClickListener(openSettings)
+        this.rootView.findViewById<View>(R.id.tile_settings).setOnClickListener(openSettings)
 
         // Play button
         val playButton: PlayButton = this.rootView.findViewById(R.id.play_btn) as PlayButton
