@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.res.Resources;
 import android.util.AttributeSet;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -13,6 +14,11 @@ import com.umnicode.samp_launcher.R;
 import com.umnicode.samp_launcher.core.SAMP.Enums.ServerStatus;
 
 public class ServerView extends LinearLayout {
+    private static final int COLOR_TEXT = 0xFFFFFFFF;
+    private static final int COLOR_STATUS_ERROR = 0xFFFF6B6B;
+    private static final int COLOR_STATUS_NONE = 0xFFB8A9D9;
+    private static final int COLOR_STATUS_OK = 0xFF4ADE80;
+
     private View RootView;
     private ServerConfig Config;
 
@@ -68,11 +74,11 @@ public class ServerView extends LinearLayout {
 
         // Set status color
         if (ServerConfig.IsStatusError(Config.Status)){
-            statusText.setTextColor(resources.getColor(R.color.colorError));
+            statusText.setTextColor(COLOR_STATUS_ERROR);
         }else if (ServerConfig.IsStatusNone(Config.Status)){
-            statusText.setTextColor(resources.getColor(R.color.colorNone));
+            statusText.setTextColor(COLOR_STATUS_NONE);
         }else if (ServerConfig.IsStatusOk(Config.Status)){
-            statusText.setTextColor(resources.getColor(R.color.colorOk));
+            statusText.setTextColor(COLOR_STATUS_OK);
         }
 
         // Set server name label
@@ -145,9 +151,23 @@ public class ServerView extends LinearLayout {
 
     private void Init(Context context){
         this.RootView = inflate(context, R.layout.server_view, this);
-        
+
+        // Semua teks di kartu server dibuat terang (status diwarnai ulang di SetServer)
+        this.ApplyLightText(this.RootView);
+
         this.SetShowIpPortStatus(false, true); // Hide ip:port label
         this.SetHideInfoWhenServerStatusErrorStatus(true, true); // Hide info labels when error status
+    }
+
+    private void ApplyLightText(View view){
+        if (view instanceof TextView){
+            ((TextView) view).setTextColor(COLOR_TEXT);
+        }else if (view instanceof ViewGroup){
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++){
+                this.ApplyLightText(group.getChildAt(i));
+            }
+        }
     }
 
     private void UpdateRule_HideInfoWhenServerStatusError(){
