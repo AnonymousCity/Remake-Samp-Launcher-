@@ -7,13 +7,13 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.SeekBar
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.widget.SwitchCompat
 import androidx.fragment.app.Fragment
 import com.umnicode.samp_launcher.R
 
 class SettingsFragment : Fragment() {
     private var nick: EditText? = null
+    private var ping: EditText? = null
 
     override fun onCreateView(
             inflater: LayoutInflater,
@@ -23,8 +23,13 @@ class SettingsFragment : Fragment() {
         val root = inflater.inflate(R.layout.fragment_settings, container, false)
         val ctx = requireContext()
 
-        nick = root.findViewById(R.id.set_nickname)
+        // [1] ID diganti: set_nickname -> nickname_edit
+        nick = root.findViewById(R.id.nickname_edit)
         nick?.setText(AppSettings.getNickname(ctx))
+
+        // [2] Kolom ping timeout (ada di layout lamamu)
+        ping = root.findViewById(R.id.ping_timeout_edit)
+        ping?.setText(AppSettings.getInt(ctx, "ping_timeout", 3000).toString())
 
         bindSwitch(root, R.id.sw_keyboard, AppSettings.KEYBOARD, false)
         bindSwitch(root, R.id.sw_voice, AppSettings.VOICE, true)
@@ -33,26 +38,11 @@ class SettingsFragment : Fragment() {
         bindSwitch(root, R.id.sw_cleo, AppSettings.CLEO, false)
         bindSwitch(root, R.id.sw_aml, AppSettings.AML, false)
 
-        // Chat messages: 1..20
         bindSeek(root, R.id.seek_chat, R.id.txt_chat, AppSettings.CHAT_LINES, 6, 1, 20)
-        // FPS limit: 20..144
         bindSeek(root, R.id.seek_fps, R.id.txt_fps, AppSettings.FPS_LIMIT, 60, 20, 144)
 
-        root.findViewById<View>(R.id.btn_save).setOnClickListener {
-            if (saveNickname()) Toast.makeText(ctx, "Tersimpan", Toast.LENGTH_SHORT).show()
-        }
+        // [3] Blok btn_save DIHAPUS (tombolnya tidak ada lagi di layout)
         return root
-    }
-
-    private fun saveNickname(): Boolean {
-        val ctx = context ?: return false
-        val n = nick?.text?.toString()?.trim() ?: ""
-        if (!AppSettings.isValidNickname(n)) {
-            nick?.error = "Nama 3-20 karakter, contoh: Nama_Karakter"
-            return false
-        }
-        AppSettings.setNickname(ctx, n)
-        return true
     }
 
     private fun bindSwitch(root: View, id: Int, key: String, def: Boolean) {
@@ -80,10 +70,14 @@ class SettingsFragment : Fragment() {
         })
     }
 
+    // Simpan nickname & ping otomatis saat keluar dari halaman
     override fun onPause() {
         super.onPause()
         val ctx = context ?: return
         val n = nick?.text?.toString()?.trim() ?: ""
         if (AppSettings.isValidNickname(n)) AppSettings.setNickname(ctx, n)
+        else nick?.error = "Nama 3-20 karakter, contoh: Nama_Karakter"
+        val p = ping?.text?.toString()?.toIntOrNull()
+        if (p != null) AppSettings.setInt(ctx, "ping_timeout", p)
     }
 }
