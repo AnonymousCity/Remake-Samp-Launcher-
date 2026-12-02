@@ -19,6 +19,8 @@ import com.umnicode.samp_launcher.core.Utils;
 import com.umnicode.samp_launcher.ui.widgets.SAMP_InstallerView;
 
 public class PlayButton extends androidx.appcompat.widget.AppCompatButton {
+    private static final int COLOR_TEXT = 0xFFFFFFFF;
+
     private PlayButtonAction Action;
     private ServerConfig Config;
 
@@ -168,25 +170,25 @@ public class PlayButton extends androidx.appcompat.widget.AppCompatButton {
         if (NewAction == PlayButtonAction.INSTALL_SAMP){
             // Install SAMP cache
             this.setText(resources.getString(R.string.play_button_install_SAMP));
-            this.setTextColor(resources.getColor(R.color.colorError));
+            this.setTextColor(COLOR_TEXT);
 
             this.setEnabled(true);
         }else if (NewAction == PlayButtonAction.INSTALL_SAMP_APK){
             // Install SAMP apk
             this.setText(resources.getString(R.string.play_button_install_SAMP_APK));
-            this.setTextColor(resources.getColor(R.color.colorOk));
+            this.setTextColor(COLOR_TEXT);
 
             this.setEnabled(true);
         }else if (NewAction == PlayButtonAction.INSTALL_SAMP_CACHE){
             // If everything is ok - we can launch game by clicking button
             this.setText(resources.getString(R.string.play_button_install_SAMP_CACHE));
-            this.setTextColor(resources.getColor(R.color.colorError));
+            this.setTextColor(COLOR_TEXT);
 
             this.setEnabled(true);
         } else if (NewAction == PlayButtonAction.LAUNCH_SAMP){
             // If everything is ok - we can launch game by clicking button
             this.setText(resources.getString(R.string.play_button_launch_SAMP));
-            this.setTextColor(resources.getColor(R.color.colorOk));
+            this.setTextColor(COLOR_TEXT);
 
             this.setEnabled(true);
         }
@@ -194,20 +196,23 @@ public class PlayButton extends androidx.appcompat.widget.AppCompatButton {
         // Passive actions
         else if (NewAction == PlayButtonAction.SHOW_SERVER_INCORRECT){
             this.setText(resources.getString(R.string.play_button_server_incorrect));
-            this.setTextColor(resources.getColor(R.color.colorError));
+            this.setTextColor(COLOR_TEXT);
 
             this.setEnabled(false);
         }else if (NewAction == PlayButtonAction.SHOW_EXTRACT_STATUS){
             this.UpdateExtractTaskStatus(this.GetApplication().Installer.GetCurrentTaskStatus());
-            this.setTextColor(resources.getColor(R.color.colorError));
+            this.setTextColor(COLOR_TEXT);
 
             this.setEnabled(false);
         } else if (NewAction == PlayButtonAction.SHOW_DOWNLOAD_STATUS){
             this.UpdateDownloadTaskStatus(this.GetApplication().Installer.GetCurrentTaskStatus());
-            this.setTextColor(resources.getColor(R.color.colorError));
+            this.setTextColor(COLOR_TEXT);
 
             this.setEnabled(false);
         }
+
+        // Tombol nonaktif dibuat sedikit pudar
+        this.setAlpha(this.isEnabled() ? 1f : 0.7f);
 
         this.Action = NewAction;
     }
