@@ -8,11 +8,11 @@ import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
+import android.widget.Toast
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.Observer
-import androidx.lifecycle.ViewModel
 import com.umnicode.samp_launcher.LauncherApplication
 import com.umnicode.samp_launcher.R
 import com.umnicode.samp_launcher.UserConfig
@@ -20,7 +20,6 @@ import com.umnicode.samp_launcher.core.ServerConfig
 import com.umnicode.samp_launcher.core.ServerResolveCallback
 import com.umnicode.samp_launcher.core.ServerView
 import com.umnicode.samp_launcher.ui.widgets.playbutton.PlayButton
-import kotlinx.android.synthetic.main.fragment_home.*
 
 class HomeFragment : Fragment() {
     private lateinit var rootView: View
@@ -30,113 +29,101 @@ class HomeFragment : Fragment() {
             container: ViewGroup?,
             savedInstanceStatus: Bundle?
     ): View {
-        // Get shared preferences
-        val sharedPreferences: SharedPreferences? = this.context?.getSharedPreferences("HomeFragment", Context.MODE_PRIVATE);
-        val preferencesEditor: SharedPreferences.Editor? = sharedPreferences?.edit();
+        val sharedPreferences: SharedPreferences? =
+                this.context?.getSharedPreferences("HomeFragment", Context.MODE_PRIVATE)
+        val preferencesEditor: SharedPreferences.Editor? = sharedPreferences?.edit()
 
-        this.rootView = inflater.inflate(R.layout.fragment_home, container, false);
+        this.rootView = inflater.inflate(R.layout.fragment_home, container, false)
 
-        // Set nickname text
+        // Nickname
         val nicknameText: TextView = this.rootView.findViewById(R.id.nickname)
+        val launcherApplication: LauncherApplication = activity?.application as LauncherApplication
+        nicknameText.text = launcherApplication.userConfig.Nickname
 
-        val launcherApplication: LauncherApplication = activity?.application as LauncherApplication;
-        nicknameText.text = launcherApplication.userConfig.Nickname;
+        // Input fields
+        val ipEditText: EditText = this.rootView.findViewById(R.id.ip)
+        val portEditText: EditText = this.rootView.findViewById(R.id.port)
+        val passwordEditText: EditText = this.rootView.findViewById(R.id.password)
+        portEditText.filters = Array(1) { PortFilter() }
 
-        // Set port filter
-        val portEditText: EditText = this.rootView.findViewById(R.id.port);
-        portEditText.filters = Array(1) { PortFilter() };
-
-        // Bind ip and port text edit fields
-        val ipEditText: EditText = this.rootView.findViewById(R.id.ip);
-        val passwordEditText:EditText = this.rootView.findViewById(R.id.password);
-
-        // Restore from preferences
-        if (sharedPreferences != null){
-            ipEditText.setText(sharedPreferences.getString(R.id.ip.toString(), ""));
-            portEditText.setText(sharedPreferences.getString(R.id.port.toString(), ""));
-            passwordEditText.setText(sharedPreferences.getString(R.id.password.toString(), ""));
+        // Restore from preferences (key sama seperti sebelumnya)
+        if (sharedPreferences != null) {
+            ipEditText.setText(sharedPreferences.getString(R.id.ip.toString(), ""))
+            portEditText.setText(sharedPreferences.getString(R.id.port.toString(), ""))
+            passwordEditText.setText(sharedPreferences.getString(R.id.password.toString(), ""))
         }
 
-        ipEditText.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
-            }
+        // Simpan isian ke preferences, tapi TIDAK lagi ping otomatis tiap ketikan
+        watchAndStore(ipEditText, R.id.ip.toString(), preferencesEditor)
+        watchAndStore(portEditText, R.id.port.toString(), preferencesEditor)
+        watchAndStore(passwordEditText, R.id.password.toString(), preferencesEditor)
 
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                preferencesEditor?.putString(R.id.ip.toString(), s.toString());
-                preferencesEditor?.apply();
-            }
+        // Form tambah server
+        val addForm: View = this.rootView.findViewById(R.id.add_form)
+        val openAddBtn: Button = this.rootView.findViewById(R.id.open_add_btn)
+        val saveBtn: Button = this.rootView.findViewById(R.id.add_server_btn)
 
-            override fun afterTextChanged(s: Editable?) {
-                updateServerConfig();
-            }
-        });
-        portEditText.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
-            }
+        openAddBtn.setOnClickListener {
+            addForm.visibility =
+                    if (addForm.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        }
 
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                preferencesEditor?.putString(R.id.port.toString(), s.toString());
-                preferencesEditor?.apply();
+        saveBtn.setOnClickListener {
+            if (ipEditText.text.isNullOrBlank()) {
+                Toast.makeText(context, "Isi IP server dulu", Toast.LENGTH_SHORT).show()
+            } else {
+                updateServerConfig()
+                addForm.visibility = View.GONE
             }
+        }
 
-            override fun afterTextChanged(s: Editable?) {
-                updateServerConfig();
-            }
-        });
-        passwordEditText.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
-            }
-
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                preferencesEditor?.putString(R.id.password.toString(), s.toString());
-                preferencesEditor?.apply();
-            }
-
-            override fun afterTextChanged(s: Editable?) {
-                updateServerConfig();
-            }
-        });
-
-        // Setup play button
-        val playButton: PlayButton = this.rootView.findViewById(R.id.play_btn) as PlayButton;
+        // Play button
+        val playButton: PlayButton = this.rootView.findViewById(R.id.play_btn) as PlayButton
         playButton.SetOnSAMPLaunchCallback {
-            println("Launch SAMP");
+            println("Launch SAMP")
         }
 
-        this.updateServerConfig();
-        return this.rootView;
+        // Muat server tersimpan saat aplikasi dibuka (hanya kalau ada IP)
+        if (!ipEditText.text.isNullOrBlank()) {
+            this.updateServerConfig()
+        }
+        return this.rootView
     }
 
-    private fun updateServerConfig(){
-        val ipEdit:EditText = this.rootView.findViewById(R.id.ip);
-        val portEdit:EditText = this.rootView.findViewById(R.id.port);
-        val userConfig:UserConfig = (activity?.application as LauncherApplication).userConfig;
+    private fun watchAndStore(edit: EditText, key: String, editor: SharedPreferences.Editor?) {
+        edit.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
 
-        val IP:String = ipEdit.text.toString();
-        val port:Int;
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                editor?.putString(key, s.toString())
+                editor?.apply()
+            }
 
-        if (portEdit.text.isNotEmpty()){
-            port = portEdit.text.toString().toInt();
-        }else{
-            port = 0;
-        }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+    }
 
-        // Resolve server
+    private fun updateServerConfig() {
+        val ipEdit: EditText = this.rootView.findViewById(R.id.ip)
+        val portEdit: EditText = this.rootView.findViewById(R.id.port)
+        val userConfig: UserConfig = (activity?.application as LauncherApplication).userConfig
+
+        val IP: String = ipEdit.text.toString()
+        val port: Int = portEdit.text.toString().toIntOrNull() ?: 0
+
         ServerConfig.Resolve(IP, port, userConfig.PingTimeout, this.context, object : ServerResolveCallback {
-            override fun OnFinish(OutConfig: ServerConfig?)  {
-                // Update ServerView
-                val serverView: ServerView = rootView.findViewById(R.id.server_view);
-                serverView.SetServer(OutConfig);
+            override fun OnFinish(OutConfig: ServerConfig?) {
+                val serverView: ServerView = rootView.findViewById(R.id.server_view)
+                serverView.SetServer(OutConfig)
 
-                val playButton: PlayButton = rootView.findViewById(R.id.play_btn) as PlayButton;
-                playButton.SetServerConfig(OutConfig);
+                val playButton: PlayButton = rootView.findViewById(R.id.play_btn) as PlayButton
+                playButton.SetServerConfig(OutConfig)
             }
 
             override fun OnPingFinish(OutConfig: ServerConfig?) {
-                // Update ServerView (again)
-                val serverView: ServerView = rootView.findViewById(R.id.server_view);
-                serverView.SetServer(OutConfig);
+                val serverView: ServerView = rootView.findViewById(R.id.server_view)
+                serverView.SetServer(OutConfig)
             }
-        });
+        })
     }
 }
