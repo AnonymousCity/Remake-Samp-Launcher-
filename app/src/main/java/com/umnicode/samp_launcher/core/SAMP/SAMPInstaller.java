@@ -168,7 +168,7 @@ public class SAMPInstaller {
         }
 
         Log.i("SAMPInstaller", "Try to open downloaded APK");
-        
+
         // Get file type
         String MIME = MimeTypeMap.getSingleton().getMimeTypeFromExtension(Utils.GetFileLastExtension(this.APK_Filepath));
         Uri uri = FileProvider.getUriForFile(this._Context,
@@ -198,20 +198,14 @@ public class SAMPInstaller {
         // Install with default download task (APK and cache )
         this.InstallImpl(context, this.downloadTask);
     }
+
     public void InstallOnlyCache(Context context){
         if (IsCacheInstalled() || this.Status != SAMPInstallerStatus.NONE){
             return;
         }
 
-        this.downloadTask.Reset();
-
-        ArrayList<Integer> FilesI = new ArrayList<>();
-        FilesI.add(11);
-
-        DownloadTask CacheTask = DownloadComponent.CreateTaskFromFiles(FilesI, this.downloadTask);
-        if (CacheTask != null) {
-            this.InstallImpl(context, CacheTask);
-        }
+        // Jalankan alur lengkap (APK + data) supaya tidak crash
+        this.InstallImpl(context, this.downloadTask);
     }
 
     public void CancelInstall(){
