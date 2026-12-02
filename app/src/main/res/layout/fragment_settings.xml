@@ -4,13 +4,15 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/pu_bg"
     tools:context=".ui.settings.SettingsFragment">
 
     <LinearLayout
         android:id="@+id/settings_layout"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="16dp">
 
         <Space
             android:id="@+id/settings_top_spacer"
@@ -18,50 +20,81 @@
             android:layout_height="8dp" />
 
         <TextView
-            android:id="@+id/edit_nickname_text"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
-            android:text="@string/settings_nickname_text"
-            android:textSize="14sp" />
+            android:layout_marginBottom="16dp"
+            android:text="Settings"
+            android:textColor="#FFFFFF"
+            android:textSize="24sp"
+            android:textStyle="bold" />
 
-        <EditText
-            android:id="@+id/nickname_edit"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:ems="10"
-            android:gravity="center_horizontal"
-            android:inputType="textPersonName" />
+            android:background="@drawable/pu_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/edit_nickname_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="@string/settings_nickname_text"
+                android:textColor="#B8A9D9"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/nickname_edit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/pu_input"
+                android:ems="10"
+                android:inputType="textPersonName"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
 
         <Space
             android:id="@+id/settings_nickname_spacer"
             android:layout_width="match_parent"
-            android:layout_height="8dp" />
+            android:layout_height="12dp" />
 
-        <TextView
-            android:id="@+id/edit_ping_timeout_text"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
-            android:text="@string/settings_ping_timeout_text"
-            android:textSize="14sp" />
+            android:background="@drawable/pu_card"
+            android:orientation="vertical"
+            android:padding="16dp">
 
-        <EditText
-            android:id="@+id/ping_timeout_edit"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ems="10"
-            android:gravity="center_horizontal"
-            android:inputType="numberSigned" />
+            <TextView
+                android:id="@+id/edit_ping_timeout_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="@string/settings_ping_timeout_text"
+                android:textColor="#B8A9D9"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/ping_timeout_edit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/pu_input"
+                android:ems="10"
+                android:inputType="numberSigned"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
 
         <Space
             android:id="@+id/settings_ping_timeout_spacer"
             android:layout_width="match_parent"
-            android:layout_height="8dp" />
+            android:layout_height="12dp" />
 
         <com.umnicode.samp_launcher.ui.widgets.SAMP_InstallerView
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent"
+            android:background="@drawable/pu_card_light"
+            android:padding="12dp" />
 
     </LinearLayout>
 
