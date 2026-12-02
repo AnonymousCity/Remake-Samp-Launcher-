@@ -1,12 +1,12 @@
 <resources>
-    <string name="app_name">OpenSAMP Launcher</string>
+    <string name="app_name">Ryze Launcher</string>
     <string name="user_config_name">user_config</string>
 
     <string name="title_home">Home</string>
     <string name="title_servers">Servers</string>
     <string name="title_settings">Settings</string>
 
-    <string name="welcome">Welcome to OpenSAMP Launcher</string>
+    <string name="welcome">Welcome to Ryze Launcher</string>
 
     <string name="play_button_launch_SAMP">Play</string>
     <string name="play_button_server_incorrect">Server info incorrect</string>
