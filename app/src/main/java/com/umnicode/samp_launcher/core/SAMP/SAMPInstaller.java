@@ -314,8 +314,11 @@ public class SAMPInstaller {
         }
     }
 
-    private void ChangeStatus(SAMPInstallerStatus Status){
+        private void ChangeStatus(SAMPInstallerStatus Status){
         this.Status = Status;
+
+        // Jaga proses tetap hidup selama unduhan/ekstrak berjalan (aman jika _Context masih null)
+        InstallService.OnInstallerStatus(this._Context, Status);
 
         for (SAMPInstallerCallback globalCallback : this.Callbacks){
             new Handler(Looper.getMainLooper()).post(() -> globalCallback.OnStatusChanged(Status));
