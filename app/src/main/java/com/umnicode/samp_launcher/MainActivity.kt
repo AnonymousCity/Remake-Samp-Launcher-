@@ -58,9 +58,9 @@ class MainActivity : AppCompatActivity() {
 
     // Permission manager system
     private fun FindPermissionRequest(Permission: String) : PermissionRequest? {
-        // Simple search for permission
+        // Simple search for permission (== membandingkan isi teks, bukan objek)
         for (LPermission in this.PermissionRequests){
-            if (LPermission.Permission === Permission) return LPermission;
+            if (LPermission.Permission == Permission) return LPermission;
         }
         return null;
     }
@@ -90,7 +90,7 @@ class MainActivity : AppCompatActivity() {
         // requestCode of PermissionRequestSystem
         for (i in permissions.indices) {
             for (Index in PermissionRequests.indices) {
-                if (PermissionRequests[Index].Permission === permissions[i]) {
+                if (PermissionRequests[Index].Permission == permissions[i]) {
                     // Notify all listeners
                     for (Callback in PermissionRequests[Index].Callbacks){
                         Callback.Finished(grantResults[i] == PackageManager.PERMISSION_GRANTED);
@@ -118,7 +118,7 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     // Log write access to storage
-                    if (IsGrantedR) {
+                    if (IsGrantedW) {
                         Log.i("PermissionsChecker", "Storage write permission is granted");
                     } else {
                         Log.i("PermissionsChecker", "Storage write permission is denied");
