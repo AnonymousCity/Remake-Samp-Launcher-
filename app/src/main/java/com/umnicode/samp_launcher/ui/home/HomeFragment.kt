@@ -111,6 +111,22 @@ class HomeFragment : Fragment() {
         })
     }
 
+    private fun updateStats(config: ServerConfig?) {
+        val players: TextView = rootView.findViewById(R.id.stat_players)
+        val servers: TextView = rootView.findViewById(R.id.stat_servers)
+
+        if (config == null || ServerConfig.IsStatusNone(config.Status)) {
+            players.text = "--"
+            servers.text = "--"
+        } else if (ServerConfig.IsStatusOk(config.Status)) {
+            players.text = config.OnlinePlayers.toString()
+            servers.text = "1"
+        } else {
+            players.text = "0"
+            servers.text = "0"
+        }
+    }
+
     private fun updateServerConfig() {
         val ipEdit: EditText = this.rootView.findViewById(R.id.ip)
         val portEdit: EditText = this.rootView.findViewById(R.id.port)
@@ -126,11 +142,15 @@ class HomeFragment : Fragment() {
 
                 val playButton: PlayButton = rootView.findViewById(R.id.play_btn) as PlayButton
                 playButton.SetServerConfig(OutConfig)
+
+                updateStats(OutConfig)
             }
 
             override fun OnPingFinish(OutConfig: ServerConfig?) {
                 val serverView: ServerView = rootView.findViewById(R.id.server_view)
                 serverView.SetServer(OutConfig)
+
+                updateStats(OutConfig)
             }
         })
     }
