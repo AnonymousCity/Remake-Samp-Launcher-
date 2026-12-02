@@ -26,7 +26,7 @@
                 android:layout_height="52dp"
                 android:background="@drawable/pu_tile"
                 android:gravity="center"
-                android:text="SA"
+                android:text="RL"
                 android:textColor="#FFFFFF"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -41,7 +41,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Samp Launcher"
+                    android:text="Ryze Launcher"
                     android:textColor="#FFFFFF"
                     android:textSize="20sp"
                     android:textStyle="bold" />
@@ -129,7 +129,7 @@
             </LinearLayout>
         </FrameLayout>
 
-        <!-- Play Now (tampilan dari PlayButton.kt) -->
+        <!-- Play Now (tampilan dari PlayButton.java) -->
         <com.umnicode.samp_launcher.ui.widgets.playbutton.PlayButton
             android:id="@+id/play_btn"
             android:layout_width="match_parent"
@@ -418,7 +418,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Welcome to Samp Launcher!"
+                android:text="Welcome to Ryze Launcher!"
                 android:textColor="#FFFFFF"
                 android:textSize="16sp"
                 android:textStyle="bold" />
