@@ -33,4 +33,20 @@ object GameData {
     }
 
     fun hasData(ctx: Context): Boolean = dataFolders(ctx).any { hasFiles(it) }
+
+    /**
+     * Folder tujuan unduhan: folder data game kalau bisa ditulis,
+     * kalau tidak (Android 11+) pakai folder cadangan launcher.
+     */
+    fun targetDir(ctx: Context): File {
+        val folders = dataFolders(ctx)
+        val primary = folders[0]
+        val ok = try {
+            (primary.exists() || primary.mkdirs()) && primary.canWrite()
+        } catch (e: Exception) { false }
+        if (ok) return primary
+        return folders[2].also { it.mkdirs() }
+    }
+
+    fun isFallbackDir(ctx: Context, dir: File): Boolean = dir == dataFolders(ctx)[2]
 }
