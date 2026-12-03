@@ -57,7 +57,7 @@ object DataSync {
             val f = File(root, it.path)
             !f.exists() || f.length() != it.size
         }
-        return Plan(root, missing, missing.sumOf { it.size })
+        return Plan(root, missing, missing.fold(0L) { total, e -> total + e.size })
     }
 
     /** Unduh semua file yang kurang, bisa dilanjutkan (resume). Panggil dari thread background. */
