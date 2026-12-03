@@ -180,6 +180,20 @@
             android:layout_width="match_parent"
             android:layout_height="12dp" />
 
+        <Button
+            android:id="@+id/btn_mic_permission"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/pu_play"
+            android:minHeight="48dp"
+            android:text="Izin Mikrofon Game"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold" />
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="12dp" />
+
         <com.umnicode.samp_launcher.ui.widgets.SAMP_InstallerView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
