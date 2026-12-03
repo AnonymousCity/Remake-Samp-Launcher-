@@ -1,5 +1,9 @@
 package com.umnicode.samp_launcher.ui.settings
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import android.widget.Toast
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
@@ -7,10 +11,6 @@ import android.widget.EditText
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.widget.SwitchCompat
-import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
-import android.widget.Toast
 
 /** Dipanggil dari SettingsFragment lama; tidak mengubah logika nickname/ping/installer bawaan. */
 object SettingsExtras {
@@ -40,6 +40,20 @@ object SettingsExtras {
                 AppSettings.CHAT_LINES, 6, 1, 20)
         seek(root, com.umnicode.samp_launcher.R.id.seek_fps, com.umnicode.samp_launcher.R.id.txt_fps,
                 AppSettings.FPS_LIMIT, 60, 20, 144)
+
+        // Tombol: buka halaman izin aplikasi game (untuk izin mikrofon)
+        root.findViewById<View>(com.umnicode.samp_launcher.R.id.btn_mic_permission)
+            .setOnClickListener {
+                val pkg = ctx.getString(com.umnicode.samp_launcher.R.string.SAMP_package_name)
+                try {
+                    val i = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:$pkg"))
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    ctx.startActivity(i)
+                } catch (e: Exception) {
+                    Toast.makeText(ctx, "Game belum terpasang", Toast.LENGTH_SHORT).show()
+                }
+            }
     }
 
     private fun sw(root: View, id: Int, key: String, def: Boolean) {
