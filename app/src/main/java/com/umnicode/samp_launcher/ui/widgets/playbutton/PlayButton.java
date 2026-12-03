@@ -16,10 +16,12 @@ import com.umnicode.samp_launcher.core.SAMP.SAMPInstallerCallback;
 import com.umnicode.samp_launcher.core.SAMP.Enums.SAMPInstallerStatus;
 import com.umnicode.samp_launcher.core.ServerConfig;
 import com.umnicode.samp_launcher.core.Utils;
+import com.umnicode.samp_launcher.ui.servers.GameData; // BARU
 import com.umnicode.samp_launcher.ui.widgets.SAMP_InstallerView;
 
 public class PlayButton extends androidx.appcompat.widget.AppCompatButton {
     private static final int COLOR_TEXT = 0xFFFFFFFF;
+    private static final String TEXT_DATA_AVAILABLE = "DATA AVAILABLE"; // BARU (ganti "PLAY" kalau mau)
 
     private PlayButtonAction Action;
     private ServerConfig Config;
@@ -28,6 +30,9 @@ public class PlayButton extends androidx.appcompat.widget.AppCompatButton {
     private Context _Context;
 
     private SAMPInstallerCallback Callback;
+
+    // BARU: true kalau game terpasang dan folder data ada isinya (dipasang manual / lewat installer)
+    private boolean DataAvailable = false;
 
     public PlayButton(Context context) {
         super(context);
@@ -78,6 +83,31 @@ public class PlayButton extends androidx.appcompat.widget.AppCompatButton {
     public void SetOnSAMPLaunchCallback(SAMPLaunchCallback Callback){
         this.OnSAMPLaunch = Callback;
     }
+
+    // BARU: panggil dari HomeFragment.onResume() supaya tombol ikut berubah
+    // setelah kamu memasang data lewat ZArchiver lalu kembali ke launcher.
+    public void RefreshDataState(){
+        if (this.isInEditMode()) return;
+
+        // Jangan ganggu proses download / ekstrak / instal yang sedang berjalan
+        if (this.GetApplication().Installer.GetStatus() != SAMPInstallerStatus.NONE) return;
+
+        // Jangan timpa pesan "Server info incorrect"
+        if (this.Action == PlayButtonAction.SHOW_SERVER_INCORRECT) return;
+
+        this.DataAvailable = ComputeDataAvailable();
+        this.UpdateActionByInstallerStatus(SAMPInstallerStatus.NONE, true);
+    }
+
+    private boolean ComputeDataAvailable(){
+        try {
+            return GameData.INSTANCE.isGameInstalled(this._Context)
+                    && GameData.INSTANCE.hasData(this._Context);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private void Init(Context context){
         this._Context = context;
         this.SetServerConfig(new ServerConfig());
@@ -96,6 +126,9 @@ public class PlayButton extends androidx.appcompat.widget.AppCompatButton {
                 }
             }
         });
+
+        // BARU: cek data sebelum menentukan tombol
+        this.DataAvailable = ComputeDataAvailable();
 
         // Force update
         this.UpdateActionByInstallerStatus(this.GetApplication().Installer.GetStatus(), true);
@@ -118,6 +151,7 @@ public class PlayButton extends androidx.appcompat.widget.AppCompatButton {
 
             public void OnInstallFinished(InstallStatus Status) {
                 if (Status == InstallStatus.SUCCESSFUL){
+                    DataAvailable = ComputeDataAvailable(); // BARU
                     UpdateAction(PlayButtonAction.LAUNCH_SAMP);
                 }else{
                     UpdateAction(PlayButtonAction.INSTALL_SAMP);
@@ -156,7 +190,8 @@ public class PlayButton extends androidx.appcompat.widget.AppCompatButton {
             if (ProceedNone){
                 SAMPPackageStatus PkgStatus = SAMPInstaller.IsInstalled(this._Context.getPackageManager(), this._Context.getResources());
 
-                if (PkgStatus == SAMPPackageStatus.FOUND){
+                // BARU: data ditemukan (dan game terpasang) -> tombol "DATA AVAILABLE"
+                if (this.DataAvailable || PkgStatus == SAMPPackageStatus.FOUND){
                     UpdateAction(PlayButtonAction.LAUNCH_SAMP);
                 }else if (PkgStatus == SAMPPackageStatus.CACHE_NOT_FOUND){
                     UpdateAction(PlayButtonAction.INSTALL_SAMP_CACHE);
@@ -191,7 +226,10 @@ public class PlayButton extends androidx.appcompat.widget.AppCompatButton {
             this.setEnabled(true);
         } else if (NewAction == PlayButtonAction.LAUNCH_SAMP){
             // If everything is ok - we can launch game by clicking button
-            this.setText(resources.getString(R.string.play_button_launch_SAMP));
+            // BARU: kalau data ditemukan, teks jadi "DATA AVAILABLE"
+            this.setText(this.DataAvailable
+                    ? TEXT_DATA_AVAILABLE
+                    : resources.getString(R.string.play_button_launch_SAMP));
             this.setTextColor(COLOR_TEXT);
 
             this.setEnabled(true);
