@@ -10,13 +10,15 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.NavHostFragment
 import com.umnicode.samp_launcher.LauncherApplication
 import com.umnicode.samp_launcher.R
+import com.umnicode.samp_launcher.ui.servers.DataSyncDialog
 import com.umnicode.samp_launcher.ui.servers.GameLauncher
 import com.umnicode.samp_launcher.ui.servers.ServerStore
-import com.umnicode.samp_launcher.ui.settings.AppSettings // BARU
+import com.umnicode.samp_launcher.ui.settings.AppSettings
 import com.umnicode.samp_launcher.ui.widgets.playbutton.PlayButton
 
 class HomeFragment : Fragment() {
     private var rootView: View? = null
+    private var syncChecked = false
 
     override fun onCreateView(
             inflater: LayoutInflater,
@@ -26,10 +28,8 @@ class HomeFragment : Fragment() {
         val root = inflater.inflate(R.layout.fragment_home, container, false)
         this.rootView = root
 
-        // Nickname
-        showNickname() // BARU (menggantikan 3 baris nickname lama)
+        showNickname()
 
-        // Navigasi: gear di header, tile Settings, tile Servers
         val openSettings = View.OnClickListener {
             NavHostFragment.findNavController(this).navigate(R.id.navigation_settings)
         }
@@ -39,24 +39,29 @@ class HomeFragment : Fragment() {
             NavHostFragment.findNavController(this).navigate(R.id.navigation_servers)
         }
 
-        // Play button: install / luncurkan game dengan server terpilih
         val playButton: PlayButton = root.findViewById(R.id.play_btn) as PlayButton
         playButton.SetOnSAMPLaunchCallback {
             launchSelectedServer()
         }
 
-        // Statistik dari server tersimpan (langsung tampil, lalu disegarkan)
         showStats()
         refreshStats()
         return root
     }
 
-    // BARU: nama ikut berubah setelah kembali dari Settings
     override fun onResume() {
         super.onResume()
         showNickname()
-       (rootView?.findViewById<View>(R.id.play_btn) as? PlayButton)?.RefreshDataState()
+        val playBtn = rootView?.findViewById<View>(R.id.play_btn) as? PlayButton
+        playBtn?.RefreshDataState()
 
+        // Cek file data yang kurang, cukup sekali tiap halaman dibuka
+        if (!syncChecked) {
+            syncChecked = true
+            activity?.let { a ->
+                DataSyncDialog.checkAndPrompt(a) { playBtn?.RefreshDataState() }
+            }
+        }
     }
 
     override fun onDestroyView() {
@@ -64,7 +69,6 @@ class HomeFragment : Fragment() {
         this.rootView = null
     }
 
-    // BARU: nama dari Settings baru, kalau kosong pakai nama lama
     private fun showNickname() {
         val root = rootView ?: return
         val ctx = context ?: return
@@ -78,7 +82,6 @@ class HomeFragment : Fragment() {
     private fun launchSelectedServer() {
         val act = activity ?: return
 
-        // BARU: wajib isi nama IC / karakter sebelum Play
         val nick = AppSettings.getNickname(act).ifBlank {
             (act.application as LauncherApplication).userConfig.Nickname ?: ""
         }
