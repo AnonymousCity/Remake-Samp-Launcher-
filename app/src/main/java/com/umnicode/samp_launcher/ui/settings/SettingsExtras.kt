@@ -7,6 +7,10 @@ import android.widget.EditText
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.widget.SwitchCompat
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import android.widget.Toast
 
 /** Dipanggil dari SettingsFragment lama; tidak mengubah logika nickname/ping/installer bawaan. */
 object SettingsExtras {
