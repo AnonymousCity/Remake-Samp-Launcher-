@@ -55,6 +55,8 @@ class HomeFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         showNickname()
+       (rootView?.findViewById<View>(R.id.play_btn) as? PlayButton)?.RefreshDataState()
+
     }
 
     override fun onDestroyView() {
