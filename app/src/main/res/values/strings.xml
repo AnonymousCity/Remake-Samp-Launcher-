@@ -45,7 +45,7 @@
     <string name="settings_nickname_text">Edit nickname</string>
     <string name="settings_ping_timeout_text">Edit ping timeout (value less than 250 can cause inaccuracies)</string>
 
-    <string name="SAMP_package_name">ro.alynsampmobile.launcher</string>
+    <string name="SAMP_package_name">com.rockstargames.gtasa</string>
 
     <!-- All app directories are relative ( it absolute path it will be like ExternalStorageRoot/app_root_directory_name/dir name )-->
     <string name="app_root_directory_name">OpenSAMP_Launcher</string>
